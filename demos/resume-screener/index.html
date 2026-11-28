@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-Powered Resume Screener · Live demo · Johana Hermosillo</title>
+<link rel="icon" href="../../assets/img/avatar.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/demo.css">
+<style>
+.score{display:flex;align-items:center;gap:22px}
+.ring{--p:0;width:130px;height:130px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--rose) calc(var(--p)*1%),#f1e6f0 0)}
+.ring div{width:104px;height:104px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:30px;font-weight:700}
+.stat{font-size:14px;color:var(--dim)}.stat b{color:var(--ink);font-size:18px}
+#results{display:none;margin-top:18px}
+.list{max-height:330px;overflow:auto}
+.how li{margin:0 0 8px 18px;font-size:14px;color:var(--dim)}
+</style></head><body>
+<div class="top"><b>Johana H.</b><div><a href="../../#work">← Back to portfolio</a> · <a href="https://github.com/johanahermosillo/AI-Powered-Resume-Screener" target="_blank">Code ↗</a></div></div>
+<div class="wrap">
+ <span class="pill">Live demo</span>
+ <h1>AI-Powered <span class="grad">Resume Screener</span></h1>
+ <p class="lead">Upload a resume (PDF or DOCX) and get an instant score and personalized feedback, based on a dataset of 2,452 skills. Your file is read entirely in your browser and is never uploaded anywhere.</p>
+ <div class="grid">
+  <div class="glass">
+   <p class="label">1 · Upload a resume</p>
+   <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.docx" hidden><b>📄 Drop your resume here</b><span class="note">or click to choose a PDF or DOCX file</span></label>
+   <p class="note" id="status" style="margin-top:12px"></p>
+   <p style="margin-top:12px"><button class="btn o" id="sample">Try it with a sample resume</button></p>
+  </div>
+  <div class="glass">
+   <p class="label">How it works</p>
+   <ol class="how">
+    <li>The text is extracted from your file (pdf.js for PDF, mammoth for DOCX).</li>
+    <li>It's matched against the skills dataset from the original Flask app, using whole-word matching so short skills like “C” or “Go” aren't counted by accident.</li>
+    <li>The score compares how many of the 150 core skills you mention against a strong technical resume (about 30), and you get a list of the core skills you're missing.</li>
+   </ol>
+   <p class="note">Ported from the original Python version (Flask, pdfplumber, pandas) to run in the browser.</p>
+  </div>
+ </div>
+ <div id="results">
+  <div class="grid">
+   <div class="glass"><p class="label">2 · Your score</p>
+    <div class="score"><div class="ring" id="ring"><div id="pct">0%</div></div>
+     <div><p class="stat"><b id="coreFound">0</b> of 150 core skills found</p><p class="stat"><b id="allFound">0</b> skills found in the full dataset</p><p class="stat"><b id="words">0</b> words analyzed</p></div></div>
+   </div>
+   <div class="glass"><p class="label">Feedback</p><p id="advice" style="font-size:15px"></p></div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+   <div class="glass"><p class="label">✓ Skills found</p><div class="list" id="found"></div></div>
+   <div class="glass"><p class="label">＋ Core skills to consider adding</p><div class="list" id="missing"></div></div>
+  </div>
+ </div>
+</div>
+<footer>Built by Johana Hermosillo · Flask app ported to JavaScript for this portfolio</footer>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script type="module">
+import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs";
+pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
+const skills = await (await fetch("skills.json")).json();
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function extractText(buf, name) {
+  if (name.toLowerCase().endsWith(".pdf")) {
+    const pdf = await pdfjs.getDocument({ data: buf }).promise;
+    let text = "";
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      text += (await page.getTextContent()).items.map(it => it.str).join(" ") + "\n";
+    }
+    return text;
+  }
+  if (name.toLowerCase().endsWith(".docx")) return (await mammoth.extractRawText({ arrayBuffer: buf })).value;
+  throw new Error("Please use a PDF or DOCX file.");
+}
+
+// whole-word, case-insensitive match (the original used plain substring counts)
+const rx = k => new RegExp("(^|[^a-z0-9+#])" + k.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=$|[^a-z0-9+#])", "i");
+function score(text) {
+  const t = text.replace(/\s+/g, " ");
+  const found = skills.all.filter(k => rx(k).test(t));
+  const set = new Set(found.map(k => k.toLowerCase()));
+  const coreFound = skills.core.filter(k => set.has(k.toLowerCase()));
+  const coreMissing = skills.core.filter(k => !set.has(k.toLowerCase()));
+  return { found, coreFound, coreMissing, pct: Math.min(100, Math.round(coreFound.length / 30 * 100)), words: t.split(" ").filter(Boolean).length };
+}
+
+function show(r) {
+  $("results").style.display = "block";
+  $("ring").style.setProperty("--p", r.pct); $("pct").textContent = r.pct + "%";
+  $("coreFound").textContent = r.coreFound.length; $("allFound").textContent = r.found.length; $("words").textContent = r.words;
+  $("found").innerHTML = r.found.map(k => `<span class="chip ok">${esc(k)}</span>`).join("") || '<p class="note">No skills from the dataset were found.</p>';
+  $("missing").innerHTML = r.coreMissing.slice(0, 40).map(k => `<span class="chip no">${esc(k)}</span>`).join("");
+  $("advice").textContent = r.words < 80 ? "We couldn't read much text from this file. If it's a scanned image, try exporting it as a text-based PDF."
+    : r.pct >= 70 ? `Strong technical profile: your resume covers ${r.coreFound.length} core skills. Make sure each one is backed by a project or result with numbers.`
+    : r.pct >= 40 ? `Good start. Add the tools you've really used from the list on the right, ideally inside your project and experience bullets.`
+    : `Your resume mentions few of the core technical skills. List your languages, frameworks and tools in a Skills section, and name them in your project bullets.`;
+  $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function handle(buf, name) {
+  $("status").textContent = "Reading " + name + "…";
+  try { const r = score(await extractText(buf, name)); show(r); $("status").textContent = "✓ Analyzed " + name; }
+  catch (e) { $("status").textContent = "⚠ " + e.message; }
+}
+$("file").onchange = async e => { const f = e.target.files[0]; if (f) handle(await f.arrayBuffer(), f.name); };
+const drop = $("drop");
+["dragover", "dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", async e => { const f = e.dataTransfer.files[0]; if (f) handle(await f.arrayBuffer(), f.name); });
+$("sample").onclick = async () => handle(await (await fetch("sample-resume.pdf")).arrayBuffer(), "sample-resume.pdf");
+window.__score = score; // used for testing
+</script>
+</body></html>

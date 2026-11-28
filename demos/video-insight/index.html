@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Video Insight Tool · Live demo · Johana Hermosillo</title>
+<link rel="icon" href="../../assets/img/avatar.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/demo.css">
+<style>
+.tabs{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:18px}
+.tabs button{border:0;background:none;padding:9px 18px;border-radius:99px;font:600 14px Inter,sans-serif;cursor:pointer;color:var(--dim)}
+.tabs button.on{background:var(--ink);color:#fff}
+.pane{display:none}.pane.on{display:block}
+video.preview{width:100%;border-radius:16px;background:#1d1424;max-height:340px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
+.row label{font-size:12px;color:var(--dim);font-weight:600}
+.progress{height:10px;border-radius:99px;background:#f1e6f0;overflow:hidden;margin:14px 0 6px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--lav));transition:width .3s}
+.batch{margin-top:16px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.thumbs img{width:92px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #fff;box-shadow:0 4px 10px #22172b1f}
+.resp{white-space:pre-wrap;font-size:14.5px;color:#3c3244}
+.warn{background:#fff8e6;border:1px solid #f5e1a8;border-radius:14px;padding:12px 14px;font-size:13px;color:#7a5b12;margin-top:12px}
+.timer{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim)}
+</style></head><body>
+<div class="top"><b>Johana H.</b><div><a href="../../#work">← Back to portfolio</a> · <a href="https://github.com/johanahermosillo/AI-Video-Insight-Tool" target="_blank">Code ↗</a></div></div>
+<div class="wrap">
+ <span class="pill">Live demo</span>
+ <h1>AI Video <span class="grad">Insight Tool</span></h1>
+ <p class="lead">A computer vision pipeline that samples frames from a video at fixed intervals and sends them in batches to OpenAI's GPT-4o, which describes what is happening, gives feedback on form and posture, and predicts what might happen next. Batches run concurrently, just like the original Python version.</p>
+ <div class="tabs"><button class="on" data-p="sample">▶ See an example</button><button data-p="try">🎥 Try your own video</button></div>
+
+ <div class="pane on" id="sample">
+  <div class="glass" id="sampleBox"><p class="note">Loading the example…</p></div>
+ </div>
+
+ <div class="pane" id="try">
+  <div class="grid">
+   <div class="glass">
+    <p class="label">1 · Choose a video</p>
+    <label class="drop" id="drop"><input type="file" id="file" accept="video/*" hidden><b>🎬 Drop a short video here</b><span class="note">10–30 seconds works best (sports, workouts, dance…)</span></label>
+    <video class="preview" id="preview" controls muted playsinline style="display:none;margin-top:12px"></video>
+   </div>
+   <div class="glass">
+    <p class="label">2 · Your OpenAI API key</p>
+    <input type="password" id="key" placeholder="sk-..." autocomplete="off">
+    <p class="note" style="margin-top:8px">Your key stays in this browser tab and is only sent to api.openai.com. It is never stored on this site. Each run uses your own OpenAI credits (a 20-second video costs a few cents).</p>
+    <div class="row">
+     <div><label>Sample every (s)</label><input type="number" id="every" value="0.7" min="0.2" step="0.1"></div>
+     <div><label>Frames per batch</label><input type="number" id="batch" value="5" min="1" max="10"></div>
+     <div><label>Max frames</label><input type="number" id="maxf" value="30" min="5" max="60"></div>
+    </div>
+    <button class="btn p" id="run" disabled>✨ Analyze video</button>
+    <div class="progress"><i id="bar"></i></div><p class="timer" id="status">Choose a video and paste your key to start.</p>
+   </div>
+  </div>
+  <div id="out"></div>
+  <p style="margin-top:14px"><button class="btn o" id="dl" style="display:none">⬇ Download results (JSON)</button></p>
+ </div>
+</div>
+<footer>Built by Johana Hermosillo · Python (OpenCV, asyncio, OpenAI) pipeline ported to the browser for this portfolio</footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PROMPT = "Describe what is happening in these frames and give advice based on form and posture along with trying to predict what might happen next:";
+const MAX_CONCURRENT_REQUESTS = 3, MODEL = "gpt-4o", MAX_TOKENS = 500;
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === b.dataset.p));
+});
+const card = (b, total) => `<div class="glass batch"><p class="label">Batch ${b.batch_number + 1}${total ? " of " + total : ""} · frames at ${b.times.map(t => t.toFixed(1) + "s").join(", ")}</p>
+  <div class="thumbs">${b.thumbs.map(t => `<img src="${t}" alt="">`).join("")}</div><div class="resp">${esc(b.response)}</div></div>`;
+
+// ---- Example (precomputed results)
+(async () => {
+  const box = $("sampleBox");
+  try {
+    const r = await fetch("sample/results.json"); if (!r.ok) throw 0;
+    const data = await r.json();
+    box.innerHTML = `<p class="label">Example run · ${data.batches.length} batches · ${data.seconds}s total</p>
+      ${data.video ? `<video class="preview" src="sample/${data.video}" controls muted playsinline></video>` : ""}
+      ${data.batches.map(b => card(b, data.batches.length)).join("")}`;
+  } catch {
+    box.innerHTML = `<p class="label">Example coming soon</p><p>An example analysis will appear here. Meanwhile, you can try it with your own video in the next tab.</p>`;
+  }
+})();
+
+// ---- Try your own
+let videoURL = null, lastResults = null;
+const ready = () => $("run").disabled = !(videoURL && $("key").value.trim().startsWith("sk-"));
+$("key").oninput = ready;
+function pick(f) { if (!f || !f.type.startsWith("video/")) return; videoURL && URL.revokeObjectURL(videoURL); videoURL = URL.createObjectURL(f);
+  const v = $("preview"); v.src = videoURL; v.style.display = "block"; $("status").textContent = "Video loaded: " + f.name; ready(); }
+$("file").onchange = e => pick(e.target.files[0]);
+const drop = $("drop");
+["dragover", "dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => pick(e.dataTransfer.files[0]));
+
+// extract_frames(): seek the video every N seconds and grab a JPEG of each frame
+async function extractFrames(url, every, maxFrames, onProgress) {
+  const v = document.createElement("video"); v.src = url; v.muted = true; v.playsInline = true;
+  await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error("This video format can't be read by your browser.")); });
+  const c = document.createElement("canvas"), scale = Math.min(1, 768 / v.videoWidth);
+  c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale); const ctx = c.getContext("2d");
+  const frames = [];
+  for (let t = 0; t < v.duration && frames.length < maxFrames; t += every) {
+    await new Promise(res => { v.onseeked = res; v.currentTime = t; });
+    ctx.drawImage(v, 0, 0, c.width, c.height);
+    frames.push({ t, data: c.toDataURL("image/jpeg", 0.75) }); onProgress(frames.length);
+  }
+  return frames;
+}
+function thumb(dataURL) { return new Promise(res => { const i = new Image(); i.onload = () => { const c = document.createElement("canvas"); c.width = 184; c.height = Math.round(184 * i.height / i.width); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.7)); }; i.src = dataURL; }); }
+
+// process_batch(): one GPT-4o request with the prompt + every frame of the batch
+async function processBatch(key, n, frames) {
+  const content = [{ type: "text", text: PROMPT }, ...frames.map(f => ({ type: "image_url", image_url: { url: f.data } }))];
+  try {
+    const r = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({ model: MODEL, messages: [{ role: "user", content }], max_tokens: MAX_TOKENS }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error ? j.error.message : r.statusText);
+    return j.choices[0].message.content;
+  } catch (e) { return "Error: " + e.message; }
+}
+
+$("run").onclick = async () => {
+  const key = $("key").value.trim(), every = Math.max(0.2, +$("every").value || 0.7), size = Math.max(1, +$("batch").value || 5), maxF = Math.max(1, +$("maxf").value || 30);
+  $("run").disabled = true; $("out").innerHTML = ""; $("dl").style.display = "none"; const t0 = performance.now();
+  try {
+    $("status").textContent = "Extracting frames…";
+    const frames = await extractFrames(videoURL, every, maxF, n => { $("status").textContent = `Extracting frames… ${n}`; $("bar").style.width = Math.min(30, n / maxF * 30) + "%"; });
+    const batches = []; for (let i = 0; i < frames.length; i += size) batches.push(frames.slice(i, i + size));
+    $("status").textContent = `Sending ${batches.length} batches to GPT-4o (up to ${MAX_CONCURRENT_REQUESTS} at a time)…`;
+    $("out").innerHTML = batches.map((_, i) => `<div id="b${i}" class="glass batch"><p class="label">Batch ${i + 1} of ${batches.length}</p><p class="note">Waiting…</p></div>`).join("");
+    const results = new Array(batches.length); let next = 0, done = 0;
+    async function worker() { // like asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
+      while (next < batches.length) {
+        const i = next++, b = batches[i];
+        $("b" + i).querySelector(".note").textContent = "Analyzing…";
+        const response = await processBatch(key, i, b);
+        results[i] = { batch_number: i, times: b.map(f => f.t), thumbs: await Promise.all(b.map(f => thumb(f.data))), response };
+        $("b" + i).outerHTML = card(results[i], batches.length).replace('class="glass batch"', `id="b${i}" class="glass batch"`);
+        done++; $("bar").style.width = (30 + done / batches.length * 70) + "%";
+      }
+    }
+    await Promise.all(Array.from({ length: MAX_CONCURRENT_REQUESTS }, worker));
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    $("status").textContent = `✓ Done: ${frames.length} frames in ${batches.length} batches, ${secs}s total.`;
+    lastResults = { video: "", seconds: +secs, settings: { every, batch: size, model: MODEL }, batches: results };
+    $("dl").style.display = "inline-flex";
+  } catch (e) { $("status").textContent = "⚠ " + e.message; }
+  $("run").disabled = false; ready();
+};
+$("dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(lastResults, null, 2)], { type: "application/json" })); a.download = "results.json"; a.click(); };
+</script>
+</body></html>

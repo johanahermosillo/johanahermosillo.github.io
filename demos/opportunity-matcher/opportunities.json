@@ -1,0 +1,618 @@
+[
+ {
+  "name": "Hispanic Scholarship Fund Scholar Program",
+  "org": "Hispanic Scholarship Fund",
+  "type": "scholarship",
+  "url": "https://www.hsf.net",
+  "audience": [
+   "hispanic",
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "scholarship",
+   "hispanic",
+   "latino",
+   "mentoring",
+   "career"
+  ],
+  "en": "Scholarships for Hispanic and Latino students, plus mentoring, career resources and a national scholar community.",
+  "es": "Becas para estudiantes hispanos y latinos, además de mentoría, recursos profesionales y una comunidad nacional de becarios."
+ },
+ {
+  "name": "CAHSI Scholars & Advocates",
+  "org": "Computing Alliance of Hispanic-Serving Institutions",
+  "type": "program",
+  "url": "https://cahsi.utep.edu",
+  "audience": [
+   "hispanic",
+   "undergrad"
+  ],
+  "tags": [
+   "computing",
+   "hispanic",
+   "research",
+   "mentoring",
+   "leadership",
+   "conference"
+  ],
+  "en": "Programs for computing students at Hispanic-Serving Institutions: scholarships, research training, peer mentoring and conference travel.",
+  "es": "Programas para estudiantes de computación en instituciones hispanas: becas, entrenamiento en investigación, mentoría entre pares y viajes a conferencias."
+ },
+ {
+  "name": "HACU National Internship Program",
+  "org": "Hispanic Association of Colleges and Universities",
+  "type": "internship",
+  "url": "https://www.hacu.net/hacu/HNIP.asp",
+  "audience": [
+   "hispanic",
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "internship",
+   "government",
+   "paid",
+   "career",
+   "hispanic"
+  ],
+  "en": "Paid internships with federal agencies and private companies for students from Hispanic-Serving Institutions.",
+  "es": "Internships pagados en agencias federales y empresas privadas para estudiantes de instituciones hispanas."
+ },
+ {
+  "name": "Grace Hopper Celebration Student Scholarship",
+  "org": "AnitaB.org",
+  "type": "scholarship",
+  "url": "https://ghc.anitab.org",
+  "audience": [
+   "women",
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "conference",
+   "women in tech",
+   "networking",
+   "career fair",
+   "travel"
+  ],
+  "en": "Scholarships to attend the world's largest gathering of women and non-binary technologists, with a huge career fair.",
+  "es": "Becas para asistir al evento más grande de mujeres y personas no binarias en tecnología, con una enorme feria de empleo."
+ },
+ {
+  "name": "Grace Hopper Celebration",
+  "org": "AnitaB.org",
+  "type": "conference",
+  "url": "https://ghc.anitab.org",
+  "audience": [
+   "women",
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "conference",
+   "women in tech",
+   "networking",
+   "career fair",
+   "recruiting"
+  ],
+  "en": "Annual conference celebrating women in computing, with talks, workshops and recruiters from top tech companies.",
+  "es": "Conferencia anual que celebra a las mujeres en la computación, con pláticas, talleres y reclutadores de grandes empresas de tecnología."
+ },
+ {
+  "name": "Great Minds in STEM Conference",
+  "org": "Great Minds in STEM",
+  "type": "conference",
+  "url": "https://greatmindsinstem.org",
+  "audience": [
+   "hispanic",
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "conference",
+   "hispanic",
+   "stem",
+   "research posters",
+   "hackathon",
+   "career fair"
+  ],
+  "en": "National STEM conference for Hispanic students and professionals, with research poster competitions, hackathons and a career fair.",
+  "es": "Conferencia nacional de STEM para estudiantes y profesionales hispanos, con competencias de pósters, hackathons y feria de empleo."
+ },
+ {
+  "name": "SWE Scholarships",
+  "org": "Society of Women Engineers",
+  "type": "scholarship",
+  "url": "https://swe.org/scholarships",
+  "audience": [
+   "women",
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "scholarship",
+   "engineering",
+   "computer science",
+   "women"
+  ],
+  "en": "Scholarships for women studying engineering, engineering technology and computer science.",
+  "es": "Becas para mujeres que estudian ingeniería, tecnología en ingeniería y ciencias de la computación."
+ },
+ {
+  "name": "SHPE Scholarships & National Convention",
+  "org": "Society of Hispanic Professional Engineers",
+  "type": "program",
+  "url": "https://shpe.org",
+  "audience": [
+   "hispanic",
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "scholarship",
+   "conference",
+   "engineering",
+   "hispanic",
+   "career fair"
+  ],
+  "en": "Scholarships, chapters and a national convention for Hispanic students in engineering and computing.",
+  "es": "Becas, capítulos estudiantiles y una convención nacional para estudiantes hispanos en ingeniería y computación."
+ },
+ {
+  "name": "Palantir Women in Technology Scholarship",
+  "org": "Palantir",
+  "type": "scholarship",
+  "url": "https://www.palantir.com/careers/students/scholarship/",
+  "audience": [
+   "women",
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "scholarship",
+   "women in tech",
+   "software engineering",
+   "career"
+  ],
+  "en": "Scholarship and professional development program for women pursuing careers in technology.",
+  "es": "Beca y programa de desarrollo profesional para mujeres que buscan carreras en tecnología."
+ },
+ {
+  "name": "Goldwater Scholarship",
+  "org": "Barry Goldwater Scholarship Foundation",
+  "type": "scholarship",
+  "url": "https://goldwater.scholarsapply.org",
+  "audience": [
+   "undergrad"
+  ],
+  "tags": [
+   "scholarship",
+   "research",
+   "stem",
+   "phd",
+   "undergraduate research"
+  ],
+  "en": "Prestigious scholarship for sophomores and juniors planning research careers in natural sciences, math or engineering.",
+  "es": "Beca prestigiosa para estudiantes de segundo y tercer año que planean una carrera de investigación en ciencias, matemáticas o ingeniería."
+ },
+ {
+  "name": "NSF Graduate Research Fellowship",
+  "org": "National Science Foundation",
+  "type": "fellowship",
+  "url": "https://www.nsfgrfp.org",
+  "audience": [
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "fellowship",
+   "graduate school",
+   "research",
+   "phd",
+   "funding"
+  ],
+  "en": "Funds graduate students in STEM research fields with a stipend and tuition support. Seniors can apply.",
+  "es": "Financia a estudiantes de posgrado en investigación STEM con estipendio y apoyo de colegiatura. Estudiantes de último año pueden aplicar."
+ },
+ {
+  "name": "NSF REU Sites",
+  "org": "National Science Foundation",
+  "type": "research",
+  "url": "https://www.nsf.gov/crssprgm/reu/",
+  "audience": [
+   "undergrad"
+  ],
+  "tags": [
+   "research",
+   "summer",
+   "paid",
+   "undergraduate research",
+   "machine learning",
+   "stem"
+  ],
+  "en": "Paid summer research experiences for undergraduates at universities across the country, in every STEM field.",
+  "es": "Experiencias de investigación pagadas en verano para estudiantes de licenciatura en universidades de todo el país, en todas las áreas STEM."
+ },
+ {
+  "name": "CRA UR2PhD",
+  "org": "Computing Research Association",
+  "type": "research",
+  "url": "https://cra.org/ur2phd/",
+  "audience": [
+   "undergrad"
+  ],
+  "tags": [
+   "research",
+   "phd",
+   "graduate school",
+   "computing",
+   "mentoring"
+  ],
+  "en": "Courses and resources that help undergraduates get started in computing research and prepare for a PhD.",
+  "es": "Cursos y recursos que ayudan a estudiantes de licenciatura a empezar en investigación en computación y prepararse para un doctorado."
+ },
+ {
+  "name": "DOE SULI Internships",
+  "org": "U.S. Department of Energy",
+  "type": "internship",
+  "url": "https://science.osti.gov/wdts/suli",
+  "audience": [
+   "undergrad"
+  ],
+  "tags": [
+   "internship",
+   "national lab",
+   "research",
+   "paid",
+   "energy",
+   "stem"
+  ],
+  "en": "Paid research internships at U.S. Department of Energy national laboratories for undergraduates and recent graduates.",
+  "es": "Internships de investigación pagados en laboratorios nacionales del Departamento de Energía para estudiantes y recién graduados."
+ },
+ {
+  "name": "NASA Internships",
+  "org": "NASA",
+  "type": "internship",
+  "url": "https://intern.nasa.gov",
+  "audience": [
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "internship",
+   "space",
+   "research",
+   "paid",
+   "engineering",
+   "software"
+  ],
+  "en": "Paid internships at NASA centers in research, engineering, software and data science.",
+  "es": "Internships pagados en centros de NASA en investigación, ingeniería, software y ciencia de datos."
+ },
+ {
+  "name": "Idaho National Laboratory Internships",
+  "org": "Idaho National Laboratory",
+  "type": "internship",
+  "url": "https://inl.gov",
+  "audience": [
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "internship",
+   "national lab",
+   "research",
+   "nuclear",
+   "materials science",
+   "machine learning"
+  ],
+  "en": "Research internships at a national laboratory focused on nuclear energy, materials, cybersecurity and advanced manufacturing.",
+  "es": "Internships de investigación en un laboratorio nacional enfocado en energía nuclear, materiales, ciberseguridad y manufactura avanzada."
+ },
+ {
+  "name": "Sandia National Laboratories Student Programs",
+  "org": "Sandia National Laboratories",
+  "type": "internship",
+  "url": "https://www.sandia.gov/careers/students-and-postdocs/",
+  "audience": [
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "internship",
+   "national lab",
+   "cybersecurity",
+   "research",
+   "paid"
+  ],
+  "en": "Internships and co-ops in computing, cybersecurity, engineering and science at a national laboratory in New Mexico and California.",
+  "es": "Internships y co-ops en computación, ciberseguridad, ingeniería y ciencia en un laboratorio nacional en Nuevo México y California."
+ },
+ {
+  "name": "Los Alamos National Laboratory Student Programs",
+  "org": "Los Alamos National Laboratory",
+  "type": "internship",
+  "url": "https://www.lanl.gov/careers",
+  "audience": [
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "internship",
+   "national lab",
+   "research",
+   "high performance computing",
+   "paid"
+  ],
+  "en": "Student internships in research, high-performance computing, data science and engineering in New Mexico.",
+  "es": "Internships para estudiantes en investigación, computación de alto rendimiento, ciencia de datos e ingeniería en Nuevo México."
+ },
+ {
+  "name": "Google Student Programs",
+  "org": "Google",
+  "type": "internship",
+  "url": "https://buildyourfuture.withgoogle.com",
+  "audience": [
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "internship",
+   "software engineering",
+   "big tech",
+   "career"
+  ],
+  "en": "Internships and programs for students interested in software engineering and other roles at Google.",
+  "es": "Internships y programas para estudiantes interesados en ingeniería de software y otros roles en Google."
+ },
+ {
+  "name": "Capital One Campus Programs",
+  "org": "Capital One",
+  "type": "internship",
+  "url": "https://www.capitalonecareers.com/campus",
+  "audience": [
+   "undergrad"
+  ],
+  "tags": [
+   "internship",
+   "software engineering",
+   "fintech",
+   "data science",
+   "career"
+  ],
+  "en": "Technology internships and early-career programs in software engineering, data science and product.",
+  "es": "Internships de tecnología y programas para iniciar tu carrera en ingeniería de software, ciencia de datos y producto."
+ },
+ {
+  "name": "Bloomberg Student Programs",
+  "org": "Bloomberg",
+  "type": "internship",
+  "url": "https://www.bloomberg.com/careers",
+  "audience": [
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "internship",
+   "software engineering",
+   "fintech",
+   "finance",
+   "tech lab"
+  ],
+  "en": "Software engineering internships and campus programs at a global financial technology company.",
+  "es": "Internships de ingeniería de software y programas en campus en una empresa global de tecnología financiera."
+ },
+ {
+  "name": "Google Summer of Code",
+  "org": "Google",
+  "type": "program",
+  "url": "https://summerofcode.withgoogle.com",
+  "audience": [
+   "undergrad",
+   "grad",
+   "any"
+  ],
+  "tags": [
+   "open source",
+   "summer",
+   "paid",
+   "mentoring",
+   "software engineering"
+  ],
+  "en": "Paid summer program where new contributors work on open source projects with mentors.",
+  "es": "Programa pagado de verano donde nuevos contribuidores trabajan en proyectos open source con mentores."
+ },
+ {
+  "name": "MLH Fellowship",
+  "org": "Major League Hacking",
+  "type": "program",
+  "url": "https://fellowship.mlh.io",
+  "audience": [
+   "undergrad",
+   "any"
+  ],
+  "tags": [
+   "open source",
+   "software engineering",
+   "remote",
+   "hackathon",
+   "internship alternative"
+  ],
+  "en": "Remote program where students build real projects in small teams with mentors, as an alternative to a traditional internship.",
+  "es": "Programa remoto donde estudiantes construyen proyectos reales en equipos pequeños con mentores, como alternativa a un internship tradicional."
+ },
+ {
+  "name": "MLH Hackathons",
+  "org": "Major League Hacking",
+  "type": "conference",
+  "url": "https://mlh.io/events",
+  "audience": [
+   "undergrad",
+   "any"
+  ],
+  "tags": [
+   "hackathon",
+   "building",
+   "teamwork",
+   "prizes",
+   "beginner friendly"
+  ],
+  "en": "Weekend hackathons around the world where you build a project with a team, learn new tools and win prizes.",
+  "es": "Hackathons de fin de semana en todo el mundo donde construyes un proyecto en equipo, aprendes herramientas nuevas y ganas premios."
+ },
+ {
+  "name": "Outreachy",
+  "org": "Outreachy",
+  "type": "internship",
+  "url": "https://www.outreachy.org",
+  "audience": [
+   "women",
+   "any"
+  ],
+  "tags": [
+   "open source",
+   "remote",
+   "paid",
+   "underrepresented",
+   "internship"
+  ],
+  "en": "Paid, remote open source internships for people underrepresented in tech.",
+  "es": "Internships remotos y pagados en open source para personas subrepresentadas en tecnología."
+ },
+ {
+  "name": "CodePath Courses",
+  "org": "CodePath",
+  "type": "program",
+  "url": "https://www.codepath.org",
+  "audience": [
+   "undergrad"
+  ],
+  "tags": [
+   "courses",
+   "interview prep",
+   "technical interviews",
+   "free",
+   "career"
+  ],
+  "en": "Free courses in technical interview prep, cybersecurity, AI and mobile development, with career support.",
+  "es": "Cursos gratuitos de preparación para entrevistas técnicas, ciberseguridad, IA y desarrollo móvil, con apoyo profesional."
+ },
+ {
+  "name": "AI4ALL Ignite",
+  "org": "AI4ALL",
+  "type": "program",
+  "url": "https://ai-4-all.org",
+  "audience": [
+   "undergrad"
+  ],
+  "tags": [
+   "artificial intelligence",
+   "machine learning",
+   "fellowship",
+   "projects",
+   "responsible ai"
+  ],
+  "en": "Fellowship where undergraduates build AI projects, learn responsible AI and connect with industry mentors.",
+  "es": "Programa donde estudiantes de licenciatura construyen proyectos de IA, aprenden IA responsable y conectan con mentores de la industria."
+ },
+ {
+  "name": "ColorStack",
+  "org": "ColorStack",
+  "type": "program",
+  "url": "https://www.colorstack.org",
+  "audience": [
+   "undergrad"
+  ],
+  "tags": [
+   "community",
+   "career",
+   "underrepresented",
+   "software engineering",
+   "mentoring"
+  ],
+  "en": "Community that supports Black and Latinx computer science students with career resources and connections.",
+  "es": "Comunidad que apoya a estudiantes negros y latinos de ciencias de la computación con recursos profesionales y conexiones."
+ },
+ {
+  "name": "Break Through Tech",
+  "org": "Break Through Tech",
+  "type": "program",
+  "url": "https://breakthroughtech.org",
+  "audience": [
+   "women",
+   "undergrad"
+  ],
+  "tags": [
+   "women in tech",
+   "ai",
+   "machine learning",
+   "internship",
+   "courses"
+  ],
+  "en": "Programs, including an AI program, that help women and underrepresented students launch tech careers.",
+  "es": "Programas, incluyendo uno de IA, que ayudan a mujeres y estudiantes subrepresentados a iniciar su carrera en tecnología."
+ },
+ {
+  "name": "Rewriting the Code",
+  "org": "Rewriting the Code",
+  "type": "program",
+  "url": "https://rewritingthecode.org",
+  "audience": [
+   "women",
+   "undergrad"
+  ],
+  "tags": [
+   "women in tech",
+   "community",
+   "mentoring",
+   "career",
+   "fellowship"
+  ],
+  "en": "Community and fellowships for women in college studying computer science and tech.",
+  "es": "Comunidad y fellowships para mujeres universitarias que estudian computación y tecnología."
+ },
+ {
+  "name": "Tapia Conference",
+  "org": "CMD-IT",
+  "type": "conference",
+  "url": "https://tapiaconference.cmd-it.org",
+  "audience": [
+   "hispanic",
+   "women",
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "conference",
+   "diversity",
+   "computing",
+   "scholarship",
+   "career fair"
+  ],
+  "en": "Conference celebrating diversity in computing, with scholarships for students to attend, workshops and a career fair.",
+  "es": "Conferencia que celebra la diversidad en la computación, con becas para que estudiantes asistan, talleres y feria de empleo."
+ },
+ {
+  "name": "SACNAS National Diversity in STEM Conference",
+  "org": "SACNAS",
+  "type": "conference",
+  "url": "https://www.sacnas.org/conference",
+  "audience": [
+   "hispanic",
+   "undergrad",
+   "grad"
+  ],
+  "tags": [
+   "conference",
+   "research",
+   "stem",
+   "hispanic",
+   "native american",
+   "posters"
+  ],
+  "en": "Multidisciplinary STEM conference for Chicano/Hispanic and Native American students, with research presentations and mentoring.",
+  "es": "Conferencia multidisciplinaria de STEM para estudiantes chicanos/hispanos y nativo americanos, con presentaciones de investigación y mentoría."
+ }
+]

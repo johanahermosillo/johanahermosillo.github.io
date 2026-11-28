@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opportunity Matcher · Live demo · Johana Hermosillo</title>
+<link rel="icon" href="../../assets/img/avatar.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/demo.css">
+<style>
+textarea{width:100%;min-height:110px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);font:15px Inter,sans-serif;resize:vertical;background:#fff}
+textarea:focus,input:focus{outline:2px solid #f3b6cb;border-color:transparent}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.ex button{border:1px dashed #e7b6d6;background:#fff;border-radius:99px;padding:6px 12px;font:13px Inter,sans-serif;cursor:pointer;color:var(--dim)}.ex button:hover{border-color:var(--rose);color:var(--rose)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.f{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--dim)}
+.f.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lang{float:right;display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:#fff}
+.lang button{border:0;background:none;padding:6px 12px;font:600 12px Inter,sans-serif;cursor:pointer;color:var(--dim)}.lang button.on{background:var(--ink);color:#fff}
+.progress{height:8px;border-radius:99px;background:#f1e6f0;overflow:hidden;margin:12px 0 4px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--lav));transition:width .2s}
+.res{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:20px}
+.op{position:relative;background:var(--glass);backdrop-filter:blur(16px);border:1px solid #fff;border-radius:20px;padding:20px;box-shadow:0 10px 30px #8a74ee14;transition:.25s;animation:in .4s ease both}
+.op:hover{transform:translateY(-4px);box-shadow:0 18px 40px #d9448726}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.op .rank{position:absolute;top:16px;right:16px;font-family:'Playfair Display',serif;font-size:26px;color:#e7c8dc}
+.op .type{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:#d944871a;color:var(--rose)}
+.op h3{font-size:18px;margin:8px 0 2px;padding-right:40px;line-height:1.3}.op .org{font-size:13px;color:var(--dim)}
+.op p{font-size:14px;color:#3c3244;margin:10px 0}
+.meter{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--dim)}
+.meter .bar{flex:1;height:7px;border-radius:99px;background:#f1e6f0;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--lav))}
+.why{font-size:12px;color:var(--lav);margin-top:8px}
+.op a.go{display:inline-block;margin-top:12px;font-weight:600;font-size:14px;color:var(--rose);text-decoration:none}
+@media(max-width:860px){.res{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><b>Johana H.</b><div><a href="../../#work" data-i="back">← Back to portfolio</a></div></div>
+<div class="wrap">
+ <span class="pill">Live demo</span>
+ <span class="lang"><button data-l="en" class="on">EN</button><button data-l="es">ES</button></span>
+ <h1 data-i="title">Opportunity <span class="grad">Matcher</span></h1>
+ <p class="lead" data-i="lead">Tell it about yourself, in English or Spanish, and it recommends scholarships, internships, research programs and conferences for computing students. It uses a multilingual AI embedding model that runs entirely in your browser, so what you write never leaves your device.</p>
+ <div class="glass">
+  <p class="label" data-i="q">Tell me about yourself</p>
+  <textarea id="q"></textarea>
+  <div class="ex" id="ex"></div>
+  <div class="filters" id="filters"></div>
+  <p style="margin-top:16px"><button class="btn p" id="go" disabled>✨ <span data-i="find">Find my opportunities</span></button> <span class="note" id="status"></span></p>
+  <div class="progress" id="pw"><i id="bar"></i></div>
+ </div>
+ <div class="res" id="res"></div>
+ <p class="note" style="margin-top:18px" data-i="disc">Always check deadlines and eligibility on each official website. The list is curated by Johana and focuses on programs for Hispanic, women and first-generation computing students.</p>
+</div>
+<footer data-i="foot">Built by Johana Hermosillo · Semantic search with Transformers.js (paraphrase-multilingual-MiniLM-L12-v2)</footer>
+<script type="module">
+import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const UI = {
+  en: { title: 'Opportunity <span class="grad">Matcher</span>', lead: "Tell it about yourself, in English or Spanish, and it recommends scholarships, internships, research programs and conferences for computing students. It uses a multilingual AI embedding model that runs entirely in your browser, so what you write never leaves your device.",
+    q: "Tell me about yourself", find: "Find my opportunities", back: "← Back to portfolio", ph: "e.g. I'm a Latina computer science junior interested in machine learning research and I'd like a paid summer internship…",
+    disc: "Always check deadlines and eligibility on each official website. The list is curated by Johana and focuses on programs for Hispanic, women and first-generation computing students.",
+    foot: "Built by Johana Hermosillo · Semantic search with Transformers.js (paraphrase-multilingual-MiniLM-L12-v2)",
+    loading: "Loading the AI model (first time only, ~120 MB)…", indexing: "Reading 32 opportunities…", ready: "Ready! Write a few lines and press Find.", searching: "Matching…", done: n => `Top ${n} matches`, match: "match", go: "Learn more ↗", why: "Matches: ",
+    types: { all: "All", scholarship: "Scholarships", internship: "Internships", research: "Research", conference: "Conferences", program: "Programs", fellowship: "Fellowships" },
+    aud: { hispanic: "Hispanic / Latinx", women: "Women in tech", grad: "Grad school" },
+    ex: ["Latina CS student who loves machine learning research", "I want a paid summer internship at a national lab", "First-year student looking for community and mentors", "I want to go to conferences and meet recruiters"] },
+  es: { title: 'Buscador de <span class="grad">Oportunidades</span>', lead: "Cuéntale sobre ti, en inglés o en español, y te recomienda becas, internships, programas de investigación y conferencias para estudiantes de computación. Usa un modelo de IA multilingüe que corre completo en tu navegador, así que lo que escribes nunca sale de tu dispositivo.",
+    q: "Cuéntame sobre ti", find: "Buscar mis oportunidades", back: "← Volver al portfolio", ph: "Ej. Soy estudiante latina de tercer año de computación, me interesa la investigación en machine learning y quiero un internship pagado en verano…",
+    disc: "Siempre revisa fechas límite y requisitos en el sitio oficial de cada programa. La lista la seleccionó Johana y se enfoca en programas para estudiantes de computación hispanos, mujeres y primera generación.",
+    foot: "Hecho por Johana Hermosillo · Búsqueda semántica con Transformers.js (paraphrase-multilingual-MiniLM-L12-v2)",
+    loading: "Cargando el modelo de IA (solo la primera vez, ~120 MB)…", indexing: "Leyendo 32 oportunidades…", ready: "¡Listo! Escribe unas líneas y presiona Buscar.", searching: "Buscando…", done: n => `Tus ${n} mejores opciones`, match: "afinidad", go: "Ver más ↗", why: "Coincide en: ",
+    types: { all: "Todas", scholarship: "Becas", internship: "Internships", research: "Investigación", conference: "Conferencias", program: "Programas", fellowship: "Fellowships" },
+    aud: { hispanic: "Hispanos / Latinx", women: "Mujeres en tecnología", grad: "Posgrado" },
+    ex: ["Estudiante latina de computación que ama la investigación en machine learning", "Quiero un internship pagado en verano en un laboratorio nacional", "Soy de primer año y busco comunidad y mentores", "Quiero ir a conferencias y conocer reclutadores"] }
+};
+let L = "en", type = "all", aud = new Set(), items = [], vecs = [], extractor = null, lastHits = null;
+
+function renderUI() {
+  const u = UI[L]; document.documentElement.lang = L;
+  document.querySelectorAll("[data-i]").forEach(el => { const k = el.dataset.i; if (u[k]) el.innerHTML = u[k]; });
+  $("q").placeholder = u.ph;
+  $("ex").innerHTML = u.ex.map(t => `<button>${esc(t)}</button>`).join("");
+  $("ex").querySelectorAll("button").forEach(b => b.onclick = () => { $("q").value = b.textContent; search(); });
+  $("filters").innerHTML = Object.entries(u.types).map(([k, v]) => `<button class="f ${k === type ? "on" : ""}" data-t="${k}">${v}</button>`).join("") +
+    '<span style="width:14px"></span>' + Object.entries(u.aud).map(([k, v]) => `<button class="f ${aud.has(k) ? "on" : ""}" data-a="${k}">${v}</button>`).join("");
+  $("filters").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { type = b.dataset.t; renderUI(); if (lastHits) search(); });
+  $("filters").querySelectorAll("[data-a]").forEach(b => b.onclick = () => { aud.has(b.dataset.a) ? aud.delete(b.dataset.a) : aud.add(b.dataset.a); renderUI(); if (lastHits) search(); });
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === L));
+  if (lastHits) show(lastHits);
+}
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { L = b.dataset.l; renderUI(); });
+
+const cos = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0); // vectors are normalized
+async function embed(texts) { return (await extractor(texts, { pooling: "mean", normalize: true })).tolist(); }
+
+async function init() {
+  renderUI();
+  items = await (await fetch("opportunities.json")).json();
+  $("status").textContent = UI[L].loading;
+  extractor = await pipeline("feature-extraction", "Xenova/paraphrase-multilingual-MiniLM-L12-v2", { dtype: "q8",
+    progress_callback: p => { if (p.status === "progress" && p.file && p.file.endsWith(".onnx")) $("bar").style.width = Math.round(p.progress * 0.9) + "%"; } });
+  $("status").textContent = UI[L].indexing;
+  vecs = await embed(items.map(o => `${o.name}. ${o.type}. ${o.tags.join(", ")}. ${o.en}`));
+  $("bar").style.width = "100%"; setTimeout(() => $("pw").style.visibility = "hidden", 600);
+  $("status").textContent = UI[L].ready; $("go").disabled = false;
+}
+
+async function search() {
+  const q = $("q").value.trim(); if (!q || !extractor) return;
+  $("status").textContent = UI[L].searching;
+  const [qv] = await embed([q]); const ql = q.toLowerCase();
+  let hits = items.map((o, i) => {
+    let s = cos(qv, vecs[i]);
+    aud.forEach(a => { if (o.audience.includes(a)) s += 0.08; });
+    if ((/latin|hispan|chican/.test(ql)) && o.audience.includes("hispanic")) s += 0.05;
+    if ((/\bwom[ae]n\b|\bgirl|mujer|latina|chica/.test(ql)) && o.audience.includes("women")) s += 0.05;
+    const TYPE_WORDS = { conference: /conferenc|convention|convenci|recruit|reclut|career fair|feria/, scholarship: /scholarship|beca|financial|dinero|money|tuition|colegiatura/,
+      internship: /intern|pr[aá]ctica|job|trabajo|empleo/, research: /research|investigaci|phd|doctorad|reu/, fellowship: /fellowship|grad school|posgrado|graduate/, program: /community|comunidad|mentor|course|curso|open source/ };
+    if (TYPE_WORDS[o.type] && TYPE_WORDS[o.type].test(ql)) s += 0.07;
+    return { o, s, why: o.tags.filter(t => t.split(" ").some(w => w.length > 3 && ql.includes(w))) };
+  });
+  if (type !== "all") hits = hits.filter(h => h.o.type === type);
+  hits.sort((a, b) => b.s - a.s); lastHits = hits.slice(0, 8); show(lastHits);
+}
+function show(hits) {
+  const u = UI[L], max = Math.max(...hits.map(h => h.s), 0.01), min = Math.min(...hits.map(h => h.s));
+  $("status").textContent = u.done(hits.length);
+  $("res").innerHTML = hits.map((h, i) => { const pct = Math.round(55 + 44 * (h.s - min) / Math.max(1e-6, max - min));
+    return `<div class="op" style="animation-delay:${i * 60}ms"><span class="rank">${i + 1}</span><span class="type">${esc(u.types[h.o.type] || h.o.type)}</span>
+      <h3>${esc(h.o.name)}</h3><div class="org">${esc(h.o.org)}</div><p>${esc(h.o[L])}</p>
+      <div class="meter">${pct}% ${u.match}<div class="bar"><i style="width:${pct}%"></i></div></div>
+      ${h.why.length ? `<div class="why">${u.why}${esc(h.why.join(", "))}</div>` : ""}
+      <a class="go" href="${h.o.url}" target="_blank" rel="noopener">${u.go}</a></div>`; }).join("");
+}
+$("go").onclick = search;
+$("q").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) search(); });
+window.__search = search;
+init().catch(e => { $("status").textContent = "⚠ " + e.message; });
+</script>
+</body></html>

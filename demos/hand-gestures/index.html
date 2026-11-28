@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hand Gestures · Live demo · Johana Hermosillo</title>
+<link rel="icon" href="../../assets/img/avatar.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/demo.css">
+<style>
+.stage{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:start}
+.cam{position:relative;border-radius:18px;overflow:hidden;background:#1d1424;aspect-ratio:4/3}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .msg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:20px;font-size:15px}
+.gesture{position:absolute;left:12px;top:12px;background:#ffffffe6;color:var(--ink);font-weight:700;font-size:13px;padding:6px 12px;border-radius:99px}
+.fps{position:absolute;right:12px;top:12px;background:#22172bcc;color:#fff;font-size:12px;padding:5px 10px;border-radius:99px}
+.play{position:relative;height:420px;border-radius:18px;background:#fff;border:1px solid var(--line);overflow:hidden}
+.cursor{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid var(--rose);background:#d944873d;pointer-events:none;z-index:5;transition:background .1s;display:none}
+.cursor.down{background:var(--rose);transform:scale(.8)}
+.bubble{position:absolute;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#ffd1e8,#ddd3ff);box-shadow:0 8px 20px #8a74ee33;transition:transform .2s}
+.bubble.hot{transform:scale(1.12)}.bubble.pop{transform:scale(0);opacity:0;transition:.25s}
+.sticker{position:absolute;left:60%;top:62%;padding:10px 14px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;font-size:13px;cursor:grab;user-select:none;z-index:3;box-shadow:0 10px 24px #22172b40}
+.sticker.drag{background:var(--rose)}
+.vol{position:absolute;left:16px;bottom:16px;right:16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.vol .bar{flex:1;height:12px;border-radius:99px;background:#f1e6f0;overflow:hidden}.vol .bar i{display:block;height:100%;width:50%;background:linear-gradient(90deg,var(--rose),var(--lav));transition:width .1s}
+.score{position:absolute;right:16px;top:14px;font-size:13px;font-weight:600;color:var(--dim)}
+.banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;background:var(--ink);color:#fff;padding:16px 22px;border-radius:18px;text-align:center;transition:.3s;z-index:6}
+.banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.banner a{color:#ffd1e8;font-size:13px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.lg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;transition:.2s}
+.lg b{display:block;font-size:20px}.lg.on{border-color:var(--rose);background:var(--soft);transform:translateY(-3px)}
+.log{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);margin-top:12px;height:20px}
+@media(max-width:860px){.stage{grid-template-columns:1fr}.legend{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<div class="top"><b>Johana H.</b><div><a href="../../#work">← Back to portfolio</a> · <a href="https://github.com/johanahermosillo/Hand_Gestures" target="_blank">Code ↗</a></div></div>
+<div class="wrap">
+ <span class="pill">Live demo</span>
+ <h1>Hand <span class="grad">Gestures</span></h1>
+ <p class="lead">Control this page with your hands. Turn on your camera, then point with your index finger to move the cursor, pinch your thumb and index finger to click or drag, and try the other gestures below. The camera feed is processed in your browser with Google MediaPipe and never leaves your device.</p>
+ <p style="margin-bottom:18px"><button class="btn p" id="start">📷 Turn on camera</button> <span class="note" id="state"></span></p>
+ <div class="stage">
+  <div>
+   <div class="cam"><video id="video" playsinline muted></video><canvas id="canvas"></canvas><div class="msg" id="msg">Your camera preview will appear here.</div><span class="gesture" id="gesture">Gesture: NONE</span><span class="fps" id="fps">— fps</span></div>
+   <div class="log" id="log"></div>
+  </div>
+  <div class="play" id="play">
+   <div class="cursor" id="cursor"></div>
+   <span class="score" id="score">Bubbles popped: 0</span>
+   <div class="sticker" id="sticker">✋ Pinch &amp; drag me</div>
+   <div class="vol">🔊 Volume<div class="bar"><i id="volbar"></i></div><span id="volnum">50</span></div>
+   <div class="banner" id="banner"></div>
+  </div>
+ </div>
+ <div class="legend">
+  <div class="lg" data-g="POINT"><b>☝️</b>Index finger · move the cursor</div>
+  <div class="lg" data-g="PINCH"><b>🤏</b>Pinch · click a bubble or drag the sticker</div>
+  <div class="lg" data-g="VOLUME UP"><b>🖐️</b>Open palm · volume up</div>
+  <div class="lg" data-g="VOLUME DOWN"><b>✊</b>Fist · volume down</div>
+  <div class="lg" data-g="PICKS UP!"><b>🤙</b>Hang loose · Picks up! (opens my.utep.edu)</div>
+  <div class="lg" data-g="ROCK ON"><b>🤘</b>Rock on · opens Spotify</div>
+ </div>
+</div>
+<footer>Built by Johana Hermosillo · Python + OpenCV + MediaPipe app ported to the browser for this portfolio</footer>
+<script type="module">
+import { FilesetResolver, HandLandmarker, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+const $ = id => document.getElementById(id);
+// same settings as config.py (cooldowns shortened for the demo)
+const CFG = { HANG_COOLDOWN: 3, ROCK_COOLDOWN: 3, VOLUME_COOLDOWN: 0.1, PINCH_COOLDOWN: 0.15, PINCH_THRESHOLD: 55, RELEASE_THRESHOLD: 80,
+  MOUSE_BUFFER_SIZE: 7, MOUSE_EXPONENTIAL_WEIGHT: 0.25, EDGE_DAMPENING_MARGIN: 0.15 };
+
+// ---- gestures.py, ported. lm = 21 landmarks in pixels on the mirrored frame
+const fingersUp = lm => [lm[4].x > lm[3].x ? 1 : 0, ...[8, 12, 16, 20].map(t => lm[t].y < lm[t - 2].y ? 1 : 0)];
+const eq = (a, b) => a.every((v, i) => v === b[i]);
+const isFist = f => eq(f, [0, 0, 0, 0, 0]), isOpenPalm = f => eq(f, [1, 1, 1, 1, 1]),
+      isHangLoose = f => eq(f, [1, 0, 0, 0, 1]), isRockRoll = f => eq(f, [0, 1, 0, 0, 1]);
+const pinchDist = lm => Math.hypot(lm[8].x - lm[4].x, lm[8].y - lm[4].y);
+
+// ---- mouse_smoother.py idea: moving average + exponential smoothing + edge dampening
+const buf = []; let sx = null, sy = null;
+function smooth(nx, ny) {
+  const m = CFG.EDGE_DAMPENING_MARGIN, clamp = v => Math.min(1, Math.max(0, (v - m) / (1 - 2 * m)));
+  buf.push([clamp(nx), clamp(ny)]); if (buf.length > CFG.MOUSE_BUFFER_SIZE) buf.shift();
+  const ax = buf.reduce((s, p) => s + p[0], 0) / buf.length, ay = buf.reduce((s, p) => s + p[1], 0) / buf.length;
+  const w = CFG.MOUSE_EXPONENTIAL_WEIGHT; sx = sx === null ? ax : sx + w * (ax - sx); sy = sy === null ? ay : sy + w * (ay - sy);
+  return [sx, sy];
+}
+
+// ---- playground
+const play = $("play"), cursor = $("cursor"), sticker = $("sticker");
+let popped = 0, volume = 50, dragging = false, dragOffset = [0, 0];
+function spawnBubbles() {
+  play.querySelectorAll(".bubble").forEach(b => b.remove());
+  const emojis = ["💖", "✨", "🌸", "💜", "⭐"];
+  emojis.forEach((e, i) => { const b = document.createElement("div"); b.className = "bubble"; b.textContent = e;
+    b.style.left = (8 + i * 18) + "%"; b.style.top = (14 + (i % 2) * 24) + "%"; play.appendChild(b); });
+}
+spawnBubbles();
+const setVolume = v => { volume = Math.max(0, Math.min(100, v)); $("volbar").style.width = volume + "%"; $("volnum").textContent = volume; };
+setVolume(50);
+let bannerT;
+function banner(html) { const b = $("banner"); b.innerHTML = html; b.classList.add("on"); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove("on"), 2600); }
+const log = t => $("log").textContent = "› " + t;
+function cursorAt(px, py) { const r = play.getBoundingClientRect(); return [r.left + px * r.width, r.top + py * r.height]; }
+function under(x, y) { cursor.style.visibility = "hidden"; const el = document.elementFromPoint(x, y); cursor.style.visibility = ""; return el; }
+function pressAt(x, y) {
+  const el = under(x, y); if (!el) return;
+  if (el.classList.contains("bubble") && !el.classList.contains("pop")) {
+    el.classList.add("pop"); popped++; $("score").textContent = "Bubbles popped: " + popped; log("pinch → popped a bubble");
+    if (!play.querySelector(".bubble:not(.pop)")) setTimeout(spawnBubbles, 500);
+  } else if (el === sticker) {
+    dragging = true; sticker.classList.add("drag"); const r = sticker.getBoundingClientRect(); dragOffset = [x - r.left, y - r.top]; log("pinch → dragging the sticker");
+  } else log("pinch → click");
+}
+function moveDrag(x, y) { if (!dragging) return; const r = play.getBoundingClientRect();
+  sticker.style.left = Math.max(0, Math.min(r.width - sticker.offsetWidth, x - r.left - dragOffset[0])) + "px";
+  sticker.style.top = Math.max(0, Math.min(r.height - sticker.offsetHeight, y - r.top - dragOffset[1])) + "px"; }
+function release() { if (dragging) { dragging = false; sticker.classList.remove("drag"); log("release"); } }
+// mouse also works, so the playground is usable without a camera
+sticker.addEventListener("mousedown", e => { const r = sticker.getBoundingClientRect(); dragging = true; sticker.classList.add("drag"); dragOffset = [e.clientX - r.left, e.clientY - r.top]; });
+addEventListener("mousemove", e => moveDrag(e.clientX, e.clientY)); addEventListener("mouseup", release);
+play.addEventListener("click", e => { if (e.target.classList.contains("bubble")) pressAt(e.clientX, e.clientY); });
+
+// ---- camera + MediaPipe loop (main.py)
+const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+let landmarker, last = { hang: 0, rock: 0, vol: 0, pinch: 0 }, pinchDown = false, lastT = performance.now(), frames = 0;
+$("start").onclick = async () => {
+  $("start").disabled = true; $("state").textContent = "Loading the hand model…";
+  try {
+    const fs = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    landmarker = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: "GPU" },
+      runningMode: "VIDEO", numHands: 1, minHandDetectionConfidence: 0.7, minTrackingConfidence: 0.7 });
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    await video.play(); $("msg").style.display = "none"; cursor.style.display = "block";
+    $("state").textContent = "Camera on. Show your hand!"; $("start").textContent = "Camera is on";
+    requestAnimationFrame(loop);
+  } catch (e) { $("state").textContent = "⚠ " + (e.name === "NotAllowedError" ? "Camera permission was denied." : "Couldn't start: " + e.message); $("start").disabled = false; }
+};
+const draw = new DrawingUtils(ctx);
+function loop(now) {
+  if (video.readyState >= 2) {
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    const res = landmarker.detectForVideo(video, now); ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let label = "NONE"; const t = now / 1000;
+    if (res.landmarks && res.landmarks[0]) {
+      const raw = res.landmarks[0];
+      draw.drawConnectors(raw, HandLandmarker.HAND_CONNECTIONS, { color: "#f7a8cf", lineWidth: 3 });
+      draw.drawLandmarks(raw, { color: "#8a74ee", radius: 3 });
+      const W = canvas.width, H = canvas.height;
+      const lm = raw.map(p => ({ x: (1 - p.x) * W, y: p.y * H })); // mirrored, like cv2.flip(img, 1)
+      const f = fingersUp(lm);
+      if (isHangLoose(f)) { label = "PICKS UP!"; if (t - last.hang > CFG.HANG_COOLDOWN) { banner('⛏️ Picks up!<br><a href="https://my.utep.edu" target="_blank">Open my.utep.edu ↗</a>'); log("hang loose → my.utep.edu"); last.hang = t; } }
+      else if (isRockRoll(f)) { label = "ROCK ON"; if (t - last.rock > CFG.ROCK_COOLDOWN) { banner('🤘 Rock on!<br><a href="https://open.spotify.com" target="_blank">Open Spotify ↗</a>'); log("rock on → Spotify"); last.rock = t; } }
+      else if (isOpenPalm(f)) { label = "VOLUME UP"; if (t - last.vol > CFG.VOLUME_COOLDOWN) { setVolume(volume + 2); last.vol = t; } }
+      else if (isFist(f)) { label = "VOLUME DOWN"; if (t - last.vol > CFG.VOLUME_COOLDOWN) { setVolume(volume - 2); last.vol = t; } }
+      else label = "POINT";
+      // cursor follows the index fingertip
+      const [px, py] = smooth(lm[8].x / W, lm[8].y / H); const [cx, cy] = cursorAt(px, py);
+      const r = play.getBoundingClientRect(); cursor.style.left = (cx - r.left) + "px"; cursor.style.top = (cy - r.top) + "px";
+      moveDrag(cx, cy);
+      // pinch = mouse down / up, thresholds scaled from a 640px-wide frame
+      const d = pinchDist(lm) * 640 / W;
+      if (d < CFG.PINCH_THRESHOLD && !pinchDown && t - last.pinch > CFG.PINCH_COOLDOWN) { pinchDown = true; last.pinch = t; cursor.classList.add("down"); pressAt(cx, cy); label = "PINCH"; }
+      else if (d > CFG.RELEASE_THRESHOLD && pinchDown) { pinchDown = false; cursor.classList.remove("down"); release(); }
+      if (pinchDown) label = "PINCH";
+    } else if (pinchDown) { pinchDown = false; cursor.classList.remove("down"); release(); }
+    $("gesture").textContent = "Gesture: " + label;
+    document.querySelectorAll(".lg").forEach(el => el.classList.toggle("on", el.dataset.g === label));
+    frames++; if (now - lastT > 1000) { $("fps").textContent = frames + " fps"; frames = 0; lastT = now; }
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body></html>
